@@ -12,10 +12,3 @@ set(SRC_FILES UART-PN532Killer.c Ntag/Ntag.c)
 
 add_executable(${PROJECT_NAME} ${SRC_FILES})
 
-# Link ESP-IDF components
-idf_component_register(
-    SRCS UART-PN532Killer.c Ntag/Ntag.c
-    INCLUDE_DIRS . Ntag
-    REQUIRES driver freertos
-)
-

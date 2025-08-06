@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <string.h>
-#include "pico/stdlib.h"
 
 #include "Ntag.h"
 #include "Ntag215.h"
@@ -10,7 +9,7 @@ uint8_t trans_data[1024];
 
 uint8_t trans_header[3];
 
-uint16_t __not_in_flash_func(crc16_A)(uint8_t *data, uint16_t len)
+uint16_t crc16_A(uint8_t *data, uint16_t len)
 {
 	uint32_t crc = 0x6363;
     uint8_t i;
@@ -27,14 +26,14 @@ uint16_t __not_in_flash_func(crc16_A)(uint8_t *data, uint16_t len)
 
 	return (((uint16_t)((crc & 0xFF)) << 8) | ((uint16_t)((crc >> 8) & 0xFF)));
 }
-void __not_in_flash_func(AppendCrc14443a)(uint8_t *data, uint16_t len)
+void AppendCrc14443a(uint8_t *data, uint16_t len)
 {
 	uint16_t crc;
 	crc = crc16_A(data, len);
     data[len] = (crc >> 8) & 0xff;
     data[len+1] = crc & 0xff;
 }
-void __not_in_flash_func(X_TransHandle)(uint8_t type, uint16_t len)
+void X_TransHandle(uint8_t type, uint16_t len)
 {
 	uint8_t sum;
 	uint16_t i;
@@ -59,7 +58,7 @@ void __not_in_flash_func(X_TransHandle)(uint8_t type, uint16_t len)
 	//printf("Rsp len %d\n", len);
 } 
 
-void __not_in_flash_func(X_Ntag_Emul)()
+void X_Ntag_Emul()
 {
 	uint16_t receivedCmd_len, i;
 
