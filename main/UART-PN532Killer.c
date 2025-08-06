@@ -1,6 +1,4 @@
 #include <stdio.h>
-#include "pico/stdlib.h"
-
 #include "driver/uart.h"
 #include "driver/gpio.h"
 #include "esp_timer.h"
