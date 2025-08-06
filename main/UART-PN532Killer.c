@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include "driver/uart.h"
 #include "driver/gpio.h"
-#include "esp_timer.h"
 #include "esp_system.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -19,6 +18,8 @@ static QueueHandle_t uart_queue;
 uint16_t uartrecvcounter;
 uint8_t recv_data[1024];
 
+void X_RecvHandle(void); // Forward declaration for X_RecvHandle
+
 void X_InitIO()
 {
     gpio_config_t io_conf = {
@@ -35,7 +36,6 @@ void X_InitIO()
 static void IRAM_ATTR uart_event_task(void *pvParameters)
 {
     uart_event_t event;
-    size_t buffered_size;
     while (1) {
         if (xQueueReceive(uart_queue, (void *)&event, (TickType_t)portMAX_DELAY)) {
             if (event.type == UART_DATA) {

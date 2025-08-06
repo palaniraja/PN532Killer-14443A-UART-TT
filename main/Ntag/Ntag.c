@@ -1,10 +1,13 @@
 #include <stdio.h>
 #include <string.h>
+#include "driver/uart.h"
+#define UART_ID UART_NUM_1
 
 #include "Ntag.h"
 #include "Ntag215.h"
 
 extern uint8_t recv_data[];
+extern uint16_t uartrecvcounter;
 uint8_t trans_data[1024];
 
 uint8_t trans_header[3];
@@ -35,28 +38,52 @@ void AppendCrc14443a(uint8_t *data, uint16_t len)
 }
 void X_TransHandle(uint8_t type, uint16_t len)
 {
-	uint8_t sum;
-	uint16_t i;
+    uint8_t sum;
+    uint16_t i;
 
-	sum = 0;
-	//first transmit 3bytes
-	//len
-	trans_header[0] = (len>>8)&0xFF;
-	sum += trans_header[0];
-	trans_header[1] = len&0xFF;
-	sum += trans_header[1];
-	//type
-	trans_header[2] = type;
-	sum += trans_header[2];
+    sum = 0;
+    //first transmit 3bytes
+    //len
+    trans_header[0] = (len>>8)&0xFF;
+    sum += trans_header[0];
+    trans_header[1] = len&0xFF;
+    sum += trans_header[1];
+    //type
+    trans_header[2] = type;
+    sum += trans_header[2];
 
-	//data + sum
-	for(i=0;i<len;i++) sum += trans_data[i];
-	trans_data[len] = sum;
+    //data + sum
+    for(i=0;i<len;i++) sum += trans_data[i];
+    trans_data[len] = sum;
 
-	uart_write_blocking(uart1, trans_header, 3);
-	uart_write_blocking(uart1, trans_data, len+1);
+    uart_write_bytes(UART_ID, (const char*)trans_header, 3);
+    uart_write_bytes(UART_ID, (const char*)trans_data, len+1);
 	//printf("Rsp len %d\n", len);
 } 
+
+void X_RecvHandle(void)
+{
+    // Example: check if enough data received, validate, and call X_Ntag_Emul
+    // You can customize this logic as needed for your protocol
+    if (uartrecvcounter < 5) {
+        return;
+    }
+    // Example length check (customize as needed)
+    if ((uartrecvcounter) != (recv_data[0]*256 + recv_data[1] + 4)) {
+        return;
+    }
+    // Example checksum
+    uint16_t i;
+    uint8_t sum = 0;
+    for(i=0;i<(uartrecvcounter-1);i++){
+        sum += recv_data[i];
+    }
+    if (sum != recv_data[uartrecvcounter-1]){
+        return;
+    }
+    X_Ntag_Emul();
+    return;
+}
 
 void X_Ntag_Emul()
 {
@@ -147,3 +174,5 @@ void X_Ntag_Emul()
 		//return;
 	}
 }
+
+
